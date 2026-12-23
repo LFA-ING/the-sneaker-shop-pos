@@ -146,16 +146,7 @@ export function AuthForm() {
               <PasswordGenerator onGenerate={setPassword} />
             </>
           )}
-          {mode === "login" && (
-            <div className="text-right mt-1.5">
-              <Link
-                href="/forgot-password"
-                className="text-xs text-[#C8A96A] hover:text-[#E5D3A8] transition-colors"
-              >
-                ¿Olvidaste tu contraseña?
-              </Link>
-            </div>
-          )}
+
         </div>
 
         {error && (
