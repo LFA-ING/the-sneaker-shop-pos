@@ -504,9 +504,17 @@ function ProductCard({
         className="text-left p-3 rounded-xl bg-[#141414] border border-[#262626] hover:border-[#C8A96A]/50 hover:bg-[#1A1A1A] transition-all group"
       >
         <div className="aspect-square rounded-lg bg-[#1F1F1F] flex items-center justify-center mb-2 relative overflow-hidden">
-          <Package className="w-10 h-10 text-[#444] group-hover:text-[#C8A96A]/50 transition-colors" />
+          {product.image_url ? (
+            <img
+              src={product.image_url}
+              alt={product.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <Package className="w-10 h-10 text-[#444] group-hover:text-[#C8A96A]/50 transition-colors" />
+          )}
           {variants.length > 1 && (
-            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] text-white font-medium">
+            <span className="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/80 text-[10px] text-white font-medium">
               {variants.length}
             </span>
           )}

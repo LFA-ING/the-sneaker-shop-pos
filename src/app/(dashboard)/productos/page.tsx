@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function ProductsPage() {
   const supabase = await createClient();
 
-  const [productsRes, categoriesRes, brandsRes] = await Promise.all([
+  const [productsRes, categoriesRes, brandsRes, imagesRes] = await Promise.all([
     supabase
       .from("products")
       .select("id, name, description, category_id, brand_id, is_active, created_at")
@@ -17,13 +17,23 @@ export default async function ProductsPage() {
       .eq("is_active", true)
       .order("name"),
     supabase.from("brands").select("id, name").order("name"),
+    supabase
+      .from("product_images")
+      .select("product_id, storage_path, is_primary")
+      .eq("is_primary", true),
   ]);
 
   const products = productsRes.data ?? [];
   const categories = categoriesRes.data ?? [];
   const brands = brandsRes.data ?? [];
 
-  // Variantes agrupadas
+  const imageByProduct = new Map<string, string>();
+  imagesRes.data?.forEach((img) => {
+    if (img.is_primary && img.storage_path) {
+      imageByProduct.set(img.product_id, img.storage_path);
+    }
+  });
+
   const { data: variantsData } = await supabase
     .from("product_variants")
     .select("product_id, stock, price")
@@ -61,6 +71,7 @@ export default async function ProductsPage() {
       variant_count: v?.count ?? 0,
       total_stock: v?.totalStock ?? 0,
       min_price: v?.minPrice ?? null,
+      image_url: imageByProduct.get(p.id) ?? null,
     };
   });
 

@@ -98,7 +98,11 @@ export function ProductModal({
         return;
       }
 
-      toast.success(isEdit ? "Producto actualizado" : "Producto creado");
+      toast.success(
+        isEdit
+          ? "Producto actualizado"
+          : "Producto creado. Ahora puedes agregar imágenes desde el detalle."
+      );
       onClose();
     });
   }
@@ -127,7 +131,6 @@ export function ProductModal({
         </div>
 
         <form action={handleSubmit} className="p-6 space-y-5">
-          {/* Nombre */}
           <div>
             <label className="block text-xs font-medium text-[#8A8A8A] mb-1.5 uppercase tracking-wider">
               Nombre *
@@ -144,10 +147,10 @@ export function ProductModal({
             />
           </div>
 
-          {/* Descripción */}
           <div>
             <label className="block text-xs font-medium text-[#8A8A8A] mb-1.5 uppercase tracking-wider">
-              Descripción <span className="text-[#444] normal-case">(opcional)</span>
+              Descripción{" "}
+              <span className="text-[#444] normal-case">(opcional)</span>
             </label>
             <textarea
               name="description"
@@ -159,7 +162,6 @@ export function ProductModal({
             />
           </div>
 
-          {/* Categoría / Marca */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#8A8A8A] mb-1.5 uppercase tracking-wider">
@@ -199,14 +201,14 @@ export function ProductModal({
             </div>
           </div>
 
-          {/* Variantes (solo en creación; edición se hace en detalle) */}
           {!isEdit && (
             <VariantsEditor variants={variants} onChange={setVariants} />
           )}
 
           {isEdit && (
             <div className="p-3 rounded-lg bg-[#0A0A0A] border border-[#262626] text-xs text-[#8A8A8A]">
-              Las variantes se administran desde el detalle del producto.
+              Las variantes e imágenes se administran desde el detalle del
+              producto.
             </div>
           )}
 

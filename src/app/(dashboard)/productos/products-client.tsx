@@ -33,6 +33,7 @@ type Product = {
   variant_count: number;
   total_stock: number;
   min_price: number | null;
+  image_url: string | null;
 };
 
 type Props = {
@@ -216,8 +217,12 @@ export function ProductsClient({ products, categories, brands }: Props) {
                             href={`/productos/${p.id}`}
                             className="flex items-center gap-3 group"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0">
-                              <Package className="w-5 h-5 text-[#666]" />
+                            <div className="w-10 h-10 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0 overflow-hidden">
+                              {p.image_url ? (
+                                <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <Package className="w-5 h-5 text-[#666]" />
+                              )}
                             </div>
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-white group-hover:text-[#C8A96A] transition-colors truncate">
@@ -318,8 +323,12 @@ export function ProductsClient({ products, categories, brands }: Props) {
                     className="block p-4 hover:bg-[#1A1A1A]/50 transition-colors"
                   >
                     <div className="flex items-start gap-3 mb-2">
-                      <div className="w-12 h-12 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0">
-                        <Package className="w-6 h-6 text-[#666]" />
+                      <div className="w-12 h-12 rounded-lg bg-[#1F1F1F] flex items-center justify-center shrink-0 overflow-hidden">
+                        {p.image_url ? (
+                          <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
+                        ) : (
+                          <Package className="w-6 h-6 text-[#666]" />
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">

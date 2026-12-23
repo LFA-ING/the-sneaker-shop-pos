@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
+import { InstallPWAButton } from "@/components/pwa-install-button";
 
 type NavItem = {
   href: string;
@@ -59,6 +60,7 @@ export function DashboardShell({
   const navItems: NavItem[] = [
     { href: "/", label: "Inicio", icon: Home },
     { href: "/pos", label: "Punto de venta", icon: ShoppingCart },
+    { href: "/ventas", label: "Ventas", icon: BarChart3 },
     { href: "/productos", label: "Productos", icon: Package },
     { href: "/categorias", label: "Categorías", icon: Tags },
     { href: "/inventario", label: "Inventario", icon: Warehouse },
@@ -85,8 +87,12 @@ export function DashboardShell({
           onClick={() => setMobileOpen(false)}
         >
           {logoUrl ? (
-            <div className="w-9 h-9 rounded-lg bg-[#141414] flex items-center justify-center shrink-0 overflow-hidden">
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            <div className="w-9 h-9 rounded-lg bg-[#141414] flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-[#262626]">
+              <img
+                src={logoUrl}
+                alt="Logo"
+                className="w-full h-full object-contain p-1"
+              />
             </div>
           ) : (
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center shrink-0">
@@ -97,9 +103,6 @@ export function DashboardShell({
             <div className="min-w-0">
               <p className="text-white text-sm font-semibold truncate">
                 {businessName}
-              </p>
-              <p className="text-[10px] text-[#C8A96A] tracking-[0.2em] uppercase">
-                POS
               </p>
             </div>
           )}
@@ -161,6 +164,11 @@ export function DashboardShell({
       </nav>
 
       <div className="border-t border-[#1F1F1F] p-3">
+        {!collapsed && (
+          <div className="mb-3">
+            <InstallPWAButton />
+          </div>
+        )}
         {!collapsed ? (
           <div className="mb-3 px-2">
             <p className="text-xs text-white font-medium truncate">{userName}</p>
@@ -195,19 +203,24 @@ export function DashboardShell({
 
   return (
     <div className="min-h-dvh bg-[#0A0A0A] text-white">
-      {/* Header móvil */}
       <header className="lg:hidden sticky top-0 z-40 bg-[#0A0A0A]/95 backdrop-blur border-b border-[#1F1F1F] flex items-center justify-between px-4 h-14">
         <Link href="/" className="flex items-center gap-2">
           {logoUrl ? (
-            <div className="w-8 h-8 rounded-lg bg-[#141414] flex items-center justify-center overflow-hidden">
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            <div className="w-8 h-8 rounded-lg bg-[#141414] flex items-center justify-center overflow-hidden ring-1 ring-[#262626]">
+              <img
+                src={logoUrl}
+                alt="Logo"
+                className="w-full h-full object-contain p-0.5"
+              />
             </div>
           ) : (
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center">
               <span className="text-black font-bold text-xs">TS</span>
             </div>
           )}
-          <span className="text-white text-sm font-semibold">{businessName}</span>
+          <span className="text-white text-sm font-semibold truncate max-w-[180px]">
+            {businessName}
+          </span>
         </Link>
         <button
           type="button"
@@ -219,7 +232,6 @@ export function DashboardShell({
         </button>
       </header>
 
-      {/* Sidebar desktop */}
       <aside
         className={cn(
           "hidden lg:flex flex-col fixed top-0 left-0 bottom-0 bg-[#0F0F0F] border-r border-[#1F1F1F] transition-all duration-200 z-30",
@@ -229,7 +241,6 @@ export function DashboardShell({
         {sidebarContent}
       </aside>
 
-      {/* Overlay móvil */}
       {mobileOpen && (
         <div
           className="lg:hidden fixed inset-0 bg-black/60 z-40"
@@ -237,7 +248,6 @@ export function DashboardShell({
         />
       )}
 
-      {/* Drawer móvil */}
       <aside
         className={cn(
           "lg:hidden fixed top-0 left-0 bottom-0 w-72 bg-[#0F0F0F] border-r border-[#1F1F1F] flex flex-col z-50 transition-transform duration-200",
@@ -255,16 +265,14 @@ export function DashboardShell({
         {sidebarContent}
       </aside>
 
-      {/* Contenido */}
       <main
-  className={cn(
-    "transition-all duration-200 min-h-dvh",
-    collapsed ? "lg:pl-[68px]" : "lg:pl-64"
-  )}
-  style={{ paddingBottom: 0 }}
->
-  {children}
-</main> 
+        className={cn(
+          "transition-all duration-200 min-h-dvh",
+          collapsed ? "lg:pl-[68px]" : "lg:pl-64"
+        )}
+      >
+        {children}
+      </main>
     </div>
   );
 }

@@ -26,6 +26,7 @@ export type PosProduct = {
   variants: Variant[];
   min_price: number;
   total_available: number;
+  image_url?: string | null;
 };
 
 export type CartItem = {

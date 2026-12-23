@@ -1,20 +1,24 @@
-const CACHE_NAME = "sneaker-pos-v1";
+const CACHE_NAME = "sneaker-shop-v1";
 const STATIC_ASSETS = ["/", "/login", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
   );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        )
       )
-    )
   );
   self.clients.claim();
 });
@@ -25,6 +29,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/_next/")) return;
 
   event.respondWith(
     caches.match(request).then((cached) => {
@@ -42,7 +47,6 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Web Push
 self.addEventListener("push", (event) => {
   if (!event.data) return;
   let data = {};
@@ -56,7 +60,7 @@ self.addEventListener("push", (event) => {
     body: data.body || "Tienes notificaciones pendientes",
     icon: "/icon-192.png",
     badge: "/icon-192.png",
-    tag: data.tag || "sneaker-pos",
+    tag: data.tag || "sneaker-shop",
     data: { url: data.url || "/notificaciones" },
   };
   event.waitUntil(self.registration.showNotification(title, options));
