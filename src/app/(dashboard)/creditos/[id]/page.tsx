@@ -20,7 +20,7 @@ export default async function CreditDetailPage({
 
   if (!credit) notFound();
 
-  const [itemsRes, paymentsRes] = await Promise.all([
+  const [itemsRes, paymentsRes, businessRes] = await Promise.all([
     supabase
       .from("credit_items")
       .select("*")
@@ -31,6 +31,13 @@ export default async function CreditDetailPage({
       .select("*")
       .eq("credit_id", id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("business_settings")
+      .select(
+        "business_name, tagline, logo_url, ticket_show_logo, whatsapp_phone, address, email"
+      )
+      .eq("id", 1)
+      .single(),
   ]);
 
   return (
@@ -53,6 +60,17 @@ export default async function CreditDetailPage({
         ...p,
         amount: Number(p.amount),
       }))}
+      businessSettings={
+        businessRes.data ?? {
+          business_name: "THE SNEAKER SHOP",
+          tagline: null,
+          logo_url: null,
+          ticket_show_logo: false,
+          whatsapp_phone: null,
+          address: null,
+          email: null,
+        }
+      }
     />
   );
 }

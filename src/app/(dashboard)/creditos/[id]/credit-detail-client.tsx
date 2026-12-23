@@ -14,6 +14,7 @@ import {
 import { CreditPaymentModal } from "../credit-payment-modal";
 import { formatMXN } from "@/lib/money";
 import { buildWhatsAppUrl, buildTelUrl, formatPhoneDisplay } from "@/lib/phone";
+import { ShareAccountButton, type AccountData } from "@/components/share/share-account-button";
 
 type Credit = {
   id: string;
@@ -52,14 +53,26 @@ type Payment = {
   created_at: string;
 };
 
+type BusinessSettings = {
+  business_name: string;
+  tagline: string | null;
+  logo_url: string | null;
+  ticket_show_logo: boolean;
+  whatsapp_phone: string | null;
+  address: string | null;
+  email: string | null;
+};
+
 export function CreditDetailClient({
   credit,
   items,
   payments,
+  businessSettings,
 }: {
   credit: Credit;
   items: Item[];
   payments: Payment[];
+  businessSettings: BusinessSettings;
 }) {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const waUrl = buildWhatsAppUrl(

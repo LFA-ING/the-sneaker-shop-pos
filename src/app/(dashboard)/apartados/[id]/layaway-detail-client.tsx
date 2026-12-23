@@ -22,6 +22,7 @@ import { LayawayPaymentModal } from "../layaway-payment-modal";
 import { LayawayExchangeModal } from "../layaway-exchange-modal";
 import { formatMXN } from "@/lib/money";
 import { buildWhatsAppUrl, buildTelUrl, formatPhoneDisplay } from "@/lib/phone";
+import { ShareAccountButton, type AccountData } from "@/components/share/share-account-button";
 import type { PosProduct } from "../../pos/types";
 
 type Layaway = {
@@ -78,12 +79,23 @@ type Exchange = {
   created_at: string;
 };
 
+type BusinessSettings = {
+  business_name: string;
+  tagline: string | null;
+  logo_url: string | null;
+  ticket_show_logo: boolean;
+  whatsapp_phone: string | null;
+  address: string | null;
+  email: string | null;
+};
+
 type Props = {
   layaway: Layaway;
   items: LayawayItem[];
   payments: Payment[];
   products: PosProduct[];
   exchanges: Exchange[];
+  businessSettings: BusinessSettings;
 };
 
 export function LayawayDetailClient({
@@ -92,6 +104,7 @@ export function LayawayDetailClient({
   payments,
   products,
   exchanges,
+  businessSettings,
 }: Props) {
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [exchangeOpen, setExchangeOpen] = useState(false);
@@ -175,6 +188,40 @@ export function LayawayDetailClient({
               Registrar abono
             </button>
           )}
+          <ShareAccountButton
+            account={
+              {
+                type: "layaway",
+                folio: layaway.folio,
+                customer_name: layaway.customer_name,
+                customer_phone: layaway.customer_phone,
+                created_at: layaway.created_at,
+                due_date: layaway.due_date,
+                status: layaway.status,
+                subtotal: layaway.subtotal,
+                discount: layaway.discount,
+                total: layaway.total,
+                deposit: layaway.deposit,
+                paid: layaway.paid,
+                balance: layaway.balance,
+                items: items.map((it) => ({
+                  product_name: it.product_name,
+                  variant_description: it.variant_description,
+                  sku: it.sku,
+                  quantity: it.quantity,
+                  unit_price: it.unit_price,
+                  line_total: it.line_total,
+                })),
+                payments: payments.map((p) => ({
+                  amount: p.amount,
+                  method: p.method,
+                  created_at: p.created_at,
+                  reference: p.reference,
+                })),
+              } satisfies AccountData
+            }
+            settings={businessSettings}
+          />
           {isPaidOrActive && (
             <button
               type="button"

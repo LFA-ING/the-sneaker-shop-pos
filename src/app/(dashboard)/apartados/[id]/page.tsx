@@ -21,7 +21,7 @@ export default async function LayawayDetailPage({
 
   if (!layaway) notFound();
 
-  const [itemsRes, paymentsRes, productsRes, variantsRes, exchangesRes] =
+  const [itemsRes, paymentsRes, productsRes, variantsRes, exchangesRes, businessRes] =
     await Promise.all([
       supabase
         .from("layaway_items")
@@ -46,6 +46,11 @@ export default async function LayawayDetailPage({
         .select("*")
         .eq("layaway_id", id)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("business_settings")
+        .select("business_name, tagline, logo_url, ticket_show_logo, whatsapp_phone, address, email")
+        .eq("id", 1)
+        .single(),
     ]);
 
   const variantsByProduct = new Map<string, PosProduct["variants"]>();
@@ -97,6 +102,15 @@ export default async function LayawayDetailPage({
       }))}
       products={products}
       exchanges={exchangesRes.data ?? []}
+      businessSettings={businessRes.data ?? {
+        business_name: "THE SNEAKER SHOP",
+        tagline: null,
+        logo_url: null,
+        ticket_show_logo: false,
+        whatsapp_phone: null,
+        address: null,
+        email: null,
+      }}
     />
   );
 }
