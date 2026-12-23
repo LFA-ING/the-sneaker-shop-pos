@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
       allowedOrigins: [
         "localhost:3000",
         "*.app.github.dev",
+        "the-sneaker-shop-pos.vercel.app",
       ],
     },
   },
