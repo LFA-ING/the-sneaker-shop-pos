@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
   Check,
+  QrCode,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -18,6 +19,7 @@ import {
   generateSkuAction,
 } from "../actions";
 import { formatVariantDescription } from "@/lib/sku";
+import { ProductQRCode } from "@/components/products/product-qr";
 
 type Variant = {
   id: string;
@@ -39,6 +41,7 @@ export function VariantManager({ productId, variants }: Props) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [qrVariant, setQrVariant] = useState<Variant | null>(null);
   const [, startTransition] = useTransition();
 
   function handleAdd(formData: FormData) {
@@ -93,6 +96,40 @@ export function VariantManager({ productId, variants }: Props) {
           </button>
         )}
       </div>
+
+      {qrVariant && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setQrVariant(null)}
+        >
+          <div
+            className="bg-[#141414] rounded-2xl border border-[#262626] p-6 max-w-sm w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-lg font-semibold text-white">Código QR</h3>
+                <p className="text-xs text-[#8A8A8A] font-mono">
+                  SKU: {qrVariant.sku}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrVariant(null)}
+                className="w-8 h-8 rounded-lg text-[#666] hover:text-white hover:bg-[#1F1F1F] transition-colors flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex justify-center mb-4">
+              <ProductQRCode sku={qrVariant.sku} size={240} />
+            </div>
+            <p className="text-xs text-[#8A8A8A] text-center">
+              Imprime este código y pégalo en el producto para escanearlo rápido en el POS.
+            </p>
+          </div>
+        </div>
+      )}
 
       {adding && (
         <div className="mb-4 p-4 rounded-xl bg-[#141414] border border-[#C8A96A]/30">
@@ -161,6 +198,14 @@ export function VariantManager({ productId, variants }: Props) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setQrVariant(v)}
+                      className="w-9 h-9 rounded-lg text-[#666] hover:text-[#C8A96A] hover:bg-[#1F1F1F] transition-colors flex items-center justify-center"
+                      aria-label="Ver QR"
+                    >
+                      <QrCode className="w-4 h-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(v.id)}

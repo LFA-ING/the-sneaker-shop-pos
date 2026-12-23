@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { updateBusinessSettings, updateLayawaySettings } from "./actions";
 import { TicketsPanel } from "./tickets-panel";
+import { LogoUploader } from "@/components/logo-uploader";
 import type { TicketSettings } from "@/components/tickets/ticket-view";
 
 type BusinessSettings = {
@@ -25,6 +26,7 @@ type BusinessSettings = {
   social_facebook: string | null;
   ticket_footer: string | null;
   ticket_policies: string | null;
+  logo_url: string | null;
 };
 
 type LayawaySettings = {
@@ -40,9 +42,11 @@ type Props = {
 
 export function SettingsClient({ business, layaway, ticketSettings }: Props) {
   const [tab, setTab] = useState<"business" | "layaway" | "tickets">("business");
+  const [logoUrl, setLogoUrl] = useState<string | null>(business.logo_url);
   const [isPending, startTransition] = useTransition();
 
   function handleBusiness(formData: FormData) {
+    formData.set("logo_url", logoUrl ?? "");
     startTransition(async () => {
       const res = await updateBusinessSettings(formData);
       if (res?.error) toast.error(res.error);
@@ -118,6 +122,17 @@ export function SettingsClient({ business, layaway, ticketSettings }: Props) {
 
         {tab === "business" && (
           <form action={handleBusiness} className="space-y-5 max-w-3xl">
+            <Section title="Logo del negocio">
+              <LogoUploader
+                currentUrl={logoUrl}
+                onUploaded={(url) => setLogoUrl(url)}
+              />
+              <p className="text-[10px] text-[#666] mt-2">
+                Este logo aparece en el menú lateral, en los tickets y en el recibo.
+                Si no subes uno, se muestra el monograma TS.
+              </p>
+            </Section>
+
             <Section title="Información del negocio">
               <Field
                 label="Nombre comercial *"

@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useRef, useTransition } from "react";
-import {
-  Loader2,
-  Save,
-  Eye,
-  Download,
-  Image as ImageIcon,
-} from "lucide-react";
+import { Loader2, Save, Eye, Download, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { updateTicketSettings } from "./ticket-actions";
 import {
@@ -15,6 +9,7 @@ import {
   type TicketSettings,
   type TicketData,
 } from "@/components/tickets/ticket-view";
+import { LogoUploader } from "@/components/logo-uploader";
 
 type Props = {
   settings: TicketSettings;
@@ -55,12 +50,14 @@ export function TicketsPanel({ settings }: Props) {
   const [isPending, startTransition] = useTransition();
   const ticketRef = useRef<HTMLDivElement>(null);
 
-  function update<K extends keyof TicketSettings>(key: K, value: TicketSettings[K]) {
+  function update<K extends keyof TicketSettings>(
+    key: K,
+    value: TicketSettings[K]
+  ) {
     setLocal((prev) => ({ ...prev, [key]: value }));
   }
 
   function handleSubmit(formData: FormData) {
-    // Override con valores locales
     formData.set("ticket_show_logo", local.ticket_show_logo ? "on" : "");
     formData.set("ticket_iva_enabled", local.ticket_iva_enabled ? "on" : "");
     formData.set("ticket_font_scale", String(local.ticket_font_scale));
@@ -97,7 +94,7 @@ export function TicketsPanel({ settings }: Props) {
         URL.revokeObjectURL(url);
         toast.success("PNG exportado");
       });
-    } catch (err) {
+    } catch {
       toast.error("No se pudo exportar PNG");
     }
   }
@@ -113,7 +110,7 @@ export function TicketsPanel({ settings }: Props) {
         useCORS: true,
       });
       const imgData = canvas.toDataURL("image/png");
-      const imgW = 80; // mm
+      const imgW = 80;
       const imgH = (canvas.height / canvas.width) * imgW;
       const pdf = new jsPDF({
         unit: "mm",
@@ -123,32 +120,23 @@ export function TicketsPanel({ settings }: Props) {
       pdf.addImage(imgData, "PNG", 0, 5, imgW, imgH);
       pdf.save(`ticket-demo-${Date.now()}.pdf`);
       toast.success("PDF exportado");
-    } catch (err) {
+    } catch {
       toast.error("No se pudo exportar PDF");
     }
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6">
-      {/* Panel de configuración */}
       <form action={handleSubmit} className="space-y-4">
         <div className="p-5 rounded-xl bg-[#141414] border border-[#262626] space-y-4">
           <h3 className="text-sm font-medium text-[#8A8A8A] uppercase tracking-wider">
             Logo
           </h3>
 
-          <div>
-            <label className="block text-xs font-medium text-[#8A8A8A] mb-1.5 uppercase tracking-wider">
-              URL del logo
-            </label>
-            <input
-              type="url"
-              value={local.logo_url ?? ""}
-              onChange={(e) => update("logo_url", e.target.value)}
-              placeholder="https://..."
-              className="w-full h-11 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] text-white placeholder:text-[#555] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A] text-sm"
-            />
-          </div>
+          <LogoUploader
+            currentUrl={local.logo_url}
+            onUploaded={(url: string) => update("logo_url", url)}
+          />
 
           <label className="flex items-center gap-3 cursor-pointer">
             <input
@@ -170,7 +158,9 @@ export function TicketsPanel({ settings }: Props) {
                 min="20"
                 max="400"
                 value={local.logo_width}
-                onChange={(e) => update("logo_width", Number(e.target.value) || 80)}
+                onChange={(e) =>
+                  update("logo_width", Number(e.target.value) || 80)
+                }
                 className="w-full h-11 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A]"
               />
             </div>
@@ -183,7 +173,9 @@ export function TicketsPanel({ settings }: Props) {
                 min="20"
                 max="400"
                 value={local.logo_height}
-                onChange={(e) => update("logo_height", Number(e.target.value) || 80)}
+                onChange={(e) =>
+                  update("logo_height", Number(e.target.value) || 80)
+                }
                 className="w-full h-11 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A]"
               />
             </div>
@@ -205,7 +197,11 @@ export function TicketsPanel({ settings }: Props) {
                       : "bg-[#0A0A0A] text-[#8A8A8A] hover:text-white border border-[#262626]"
                   }`}
                 >
-                  {pos === "left" ? "Izq" : pos === "center" ? "Centro" : "Der"}
+                  {pos === "left"
+                    ? "Izq"
+                    : pos === "center"
+                    ? "Centro"
+                    : "Der"}
                 </button>
               ))}
             </div>
@@ -226,7 +222,9 @@ export function TicketsPanel({ settings }: Props) {
               max="1.5"
               step="0.05"
               value={local.ticket_font_scale}
-              onChange={(e) => update("ticket_font_scale", Number(e.target.value))}
+              onChange={(e) =>
+                update("ticket_font_scale", Number(e.target.value))
+              }
               className="w-full accent-[#C8A96A]"
             />
             <div className="flex justify-between text-[10px] text-[#666] mt-1">
@@ -245,7 +243,9 @@ export function TicketsPanel({ settings }: Props) {
               max="2"
               step="0.05"
               value={local.ticket_image_scale}
-              onChange={(e) => update("ticket_image_scale", Number(e.target.value))}
+              onChange={(e) =>
+                update("ticket_image_scale", Number(e.target.value))
+              }
               className="w-full accent-[#C8A96A]"
             />
           </div>
@@ -259,10 +259,14 @@ export function TicketsPanel({ settings }: Props) {
             <input
               type="checkbox"
               checked={local.ticket_iva_enabled}
-              onChange={(e) => update("ticket_iva_enabled", e.target.checked)}
+              onChange={(e) =>
+                update("ticket_iva_enabled", e.target.checked)
+              }
               className="w-4 h-4 accent-[#C8A96A]"
             />
-            <span className="text-sm text-white">Desglosar IVA en el ticket</span>
+            <span className="text-sm text-white">
+              Desglosar IVA en el ticket
+            </span>
           </label>
           {local.ticket_iva_enabled && (
             <div>
@@ -275,7 +279,9 @@ export function TicketsPanel({ settings }: Props) {
                 max="100"
                 step="0.01"
                 value={local.ticket_iva_rate}
-                onChange={(e) => update("ticket_iva_rate", Number(e.target.value) || 16)}
+                onChange={(e) =>
+                  update("ticket_iva_rate", Number(e.target.value) || 16)
+                }
                 className="w-full h-11 px-4 rounded-lg border border-[#262626] bg-[#0A0A0A] text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A]"
               />
             </div>
@@ -303,13 +309,14 @@ export function TicketsPanel({ settings }: Props) {
         </div>
       </form>
 
-      {/* Vista previa */}
       <div className="lg:sticky lg:top-4 self-start">
         <div className="p-4 rounded-xl bg-[#141414] border border-[#262626]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-[#C8A96A]" />
-              <span className="text-sm font-medium text-white">Vista previa</span>
+              <span className="text-sm font-medium text-white">
+                Vista previa
+              </span>
             </div>
             <div className="flex gap-2">
               <button

@@ -187,7 +187,7 @@ export function NotificationsClient({ cobros }: Props) {
               return (
                 <div
                   key={`${c.tipo}-${c.referencia_id}`}
-                  className={`p-4 rounded-xl bg-[#141414] border transition-colors ${
+                  className={`p-4 rounded-xl bg-[#141414] border transition-all duration-200 hover:scale-[1.01] hover:shadow-lg hover:shadow-[#C8A96A]/10 ${
                     c.estado_cobro === "vencido"
                       ? "border-red-500/30 hover:border-red-500/50"
                       : "border-[#C8A96A]/30 hover:border-[#C8A96A]/50"
@@ -214,7 +214,7 @@ export function NotificationsClient({ cobros }: Props) {
                           {c.tipo === "layaway" ? "Apartado" : "Crédito"}
                         </span>
                         {c.estado_cobro === "vencido" && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-red-500/10 text-red-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-red-500/10 text-red-400 animate-pulse">
                             <AlertTriangle className="w-3 h-3" />
                             Vencido
                           </span>

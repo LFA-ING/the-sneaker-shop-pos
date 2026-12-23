@@ -16,9 +16,11 @@ import {
   Package,
   AlertCircle,
   Receipt,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createSale } from "./actions";
+import { QRScanner } from "@/components/scanner/qr-scanner";
 import { formatMXN } from "@/lib/money";
 import { formatVariantDescription } from "@/lib/sku";
 import type { Category, PosProduct, CartItem } from "./types";
@@ -37,6 +39,8 @@ export function PosClient({ products, categories }: Props) {
   const [discount, setDiscount] = useState(0);
   const [notes, setNotes] = useState("");
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [pendingVariantProduct, setPendingVariantProduct] = useState<PosProduct | null>(null);
   const [lastSale, setLastSale] = useState<{
     folio: string;
     total: number;
@@ -78,6 +82,28 @@ export function PosClient({ products, categories }: Props) {
   );
   const total = Math.max(0, subtotal - discount);
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  function handleScan(code: string) {
+    // Buscar variante por SKU o barcode
+    const q = code.toLowerCase().trim();
+    for (const p of products) {
+      for (const v of p.variants) {
+        if (
+          v.sku.toLowerCase() === q ||
+          (v as { barcode?: string }).barcode?.toLowerCase() === q
+        ) {
+          if (v.available_stock > 0) {
+            addToCart(p, v);
+            return;
+          } else {
+            toast.error(`Sin stock: ${p.name}`);
+            return;
+          }
+        }
+      }
+    }
+    toast.error(`Producto no encontrado: ${code}`);
+  }
 
   function addToCart(product: PosProduct, variant: PosProduct["variants"][number]) {
     const existing = cart.find((c) => c.variant_id === variant.id);
@@ -170,24 +196,35 @@ export function PosClient({ products, categories }: Props) {
       <div className="flex-1 flex flex-col min-h-0 lg:border-r border-[#1F1F1F]">
         {/* Búsqueda */}
         <div className="p-4 border-b border-[#1F1F1F] bg-[#0A0A0A]">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#555]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nombre, SKU, talla, color, marca..."
-              className="w-full h-12 pl-10 pr-4 rounded-lg border border-[#262626] bg-[#141414] text-white placeholder:text-[#555] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A] transition-colors"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#666] hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#555]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por nombre, SKU, talla, color, marca..."
+                className="w-full h-12 pl-10 pr-4 rounded-lg border border-[#262626] bg-[#141414] text-white placeholder:text-[#555] focus:outline-none focus:ring-2 focus:ring-[#C8A96A]/30 focus:border-[#C8A96A] transition-colors"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#666] hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="h-12 px-4 rounded-lg bg-[#C8A96A] hover:bg-[#B8965A] text-black font-medium text-sm transition-colors flex items-center gap-2 shrink-0"
+              aria-label="Escanear código"
+            >
+              <Camera className="w-4 h-4" />
+              <span className="hidden sm:inline">Escanear</span>
+            </button>
           </div>
 
           {/* Categorías */}
@@ -387,6 +424,24 @@ export function PosClient({ products, categories }: Props) {
       </div>
 
       {/* Modal de pago */}
+      <QRScanner
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleScan}
+      />
+
+      {pendingVariantProduct && (
+        <VariantPickerModal
+          product={pendingVariantProduct}
+          variants={pendingVariantProduct.variants.filter((v) => v.available_stock > 0)}
+          onPick={(v) => {
+            addToCart(pendingVariantProduct, v);
+            setPendingVariantProduct(null);
+          }}
+          onClose={() => setPendingVariantProduct(null)}
+        />
+      )}
+
       {paymentModalOpen && (
         <PaymentModal
           total={total}

@@ -50,7 +50,7 @@ export default function LoginPage({
             THE SNEAKER SHOP
           </h1>
           <p className="mt-2 text-[10px] sm:text-xs tracking-[0.35em] text-[#C8A96A] uppercase">
-            Sistema POS
+            Sistema de ventas
           </p>
         </div>
 

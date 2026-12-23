@@ -38,6 +38,8 @@ type Props = {
   userName: string;
   userRole: string;
   cobrosCount: number;
+  logoUrl?: string | null;
+  businessName?: string;
   children: React.ReactNode;
 };
 
@@ -46,6 +48,8 @@ export function DashboardShell({
   userName,
   userRole,
   cobrosCount,
+  logoUrl,
+  businessName = "THE SNEAKER SHOP",
   children,
 }: Props) {
   const pathname = usePathname();
@@ -80,13 +84,19 @@ export function DashboardShell({
           className="flex items-center gap-2.5 min-w-0"
           onClick={() => setMobileOpen(false)}
         >
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center shrink-0">
-            <span className="text-black font-bold text-sm">TS</span>
-          </div>
+          {logoUrl ? (
+            <div className="w-9 h-9 rounded-lg bg-[#141414] flex items-center justify-center shrink-0 overflow-hidden">
+              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center shrink-0">
+              <span className="text-black font-bold text-sm">TS</span>
+            </div>
+          )}
           {!collapsed && (
             <div className="min-w-0">
               <p className="text-white text-sm font-semibold truncate">
-                SNEAKER SHOP
+                {businessName}
               </p>
               <p className="text-[10px] text-[#C8A96A] tracking-[0.2em] uppercase">
                 POS
@@ -188,10 +198,16 @@ export function DashboardShell({
       {/* Header móvil */}
       <header className="lg:hidden sticky top-0 z-40 bg-[#0A0A0A]/95 backdrop-blur border-b border-[#1F1F1F] flex items-center justify-between px-4 h-14">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center">
-            <span className="text-black font-bold text-xs">TS</span>
-          </div>
-          <span className="text-white text-sm font-semibold">SNEAKER SHOP</span>
+          {logoUrl ? (
+            <div className="w-8 h-8 rounded-lg bg-[#141414] flex items-center justify-center overflow-hidden">
+              <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center">
+              <span className="text-black font-bold text-xs">TS</span>
+            </div>
+          )}
+          <span className="text-white text-sm font-semibold">{businessName}</span>
         </Link>
         <button
           type="button"

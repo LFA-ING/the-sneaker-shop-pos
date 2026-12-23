@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "THE SNEAKER SHOP POS",
-    short_name: "Sneaker POS",
+    name: "THE SNEAKER SHOP",
+    short_name: "Sneaker Shop",
     description: "Sistema de punto de venta e inventario para THE SNEAKER SHOP",
     start_url: "/",
     display: "standalone",

@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
+import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, HeadingLevel, AlignmentType, WidthType } from "docx";
 import { formatMXN } from "@/lib/money";
 import {
   getSalesReport,
@@ -107,6 +109,173 @@ export function ReportsClient({
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Archivo exportado");
+  }
+
+  function exportSalesExcel() {
+    const wb = XLSX.utils.book_new();
+
+    const summarySheet = XLSX.utils.aoa_to_sheet([
+      ["REPORTE DE VENTAS", ""],
+      ["Periodo", period === "custom" ? `${customStart} a ${customEnd}` : period],
+      ["Generado", new Date().toLocaleString("es-MX")],
+      ["", ""],
+      ["Métricas", ""],
+      ["Ventas totales", sales.summary.salesCount],
+      ["Ingresos", sales.summary.totalRevenue],
+      ["Costo total", sales.summary.totalCost],
+      ["Ganancia estimada", sales.summary.totalProfit],
+      ["Descuentos", sales.summary.totalDiscount],
+      ["Productos vendidos", sales.summary.totalItems],
+      ["Ticket promedio", sales.summary.averageTicket],
+      ["", ""],
+      ["Métodos de pago", ""],
+      ["Efectivo", sales.byMethod.cash ?? 0],
+      ["Tarjeta", sales.byMethod.card ?? 0],
+      ["Transferencia", sales.byMethod.transfer ?? 0],
+      ["Otro", sales.byMethod.other ?? 0],
+    ]);
+    XLSX.utils.book_append_sheet(wb, summarySheet, "Resumen");
+
+    const productsSheet = XLSX.utils.aoa_to_sheet([
+      ["Producto", "SKU", "Cantidad vendida", "Ingresos", "Costo", "Ganancia"],
+      ...sales.topProducts.map((p) => [
+        p.name,
+        p.sku,
+        p.qty,
+        p.revenue,
+        p.cost,
+        p.revenue - p.cost,
+      ]),
+    ]);
+    XLSX.utils.book_append_sheet(wb, productsSheet, "Top Productos");
+
+    const salesSheet = XLSX.utils.aoa_to_sheet([
+      ["Folio", "Fecha", "Total"],
+      ...sales.sales.map((s) => [
+        s.folio,
+        new Date(s.created_at).toLocaleString("es-MX"),
+        s.total,
+      ]),
+    ]);
+    XLSX.utils.book_append_sheet(wb, salesSheet, "Ventas");
+
+    XLSX.writeFile(wb, `ventas-${period}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast.success("Excel exportado");
+  }
+
+  async function exportSalesWord() {
+    const doc = new Document({
+      sections: [
+        {
+          properties: {},
+          children: [
+            new Paragraph({
+              text: "THE SNEAKER SHOP",
+              heading: HeadingLevel.HEADING_1,
+              alignment: AlignmentType.CENTER,
+            }),
+            new Paragraph({
+              text: "Reporte de Ventas",
+              heading: HeadingLevel.HEADING_2,
+              alignment: AlignmentType.CENTER,
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `Periodo: ${period === "custom" ? `${customStart} a ${customEnd}` : period}`,
+                  bold: true,
+                }),
+              ],
+            }),
+            new Paragraph({
+              text: `Generado: ${new Date().toLocaleString("es-MX")}`,
+            }),
+            new Paragraph({ text: "" }),
+            new Paragraph({
+              text: "Resumen",
+              heading: HeadingLevel.HEADING_2,
+            }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: [
+                ["Métrica", "Valor"],
+                ["Ventas totales", String(sales.summary.salesCount)],
+                ["Ingresos", formatMXN(sales.summary.totalRevenue)],
+                ["Costo total", formatMXN(sales.summary.totalCost)],
+                ["Ganancia estimada", formatMXN(sales.summary.totalProfit)],
+                ["Ticket promedio", formatMXN(sales.summary.averageTicket)],
+                ["Productos vendidos", String(sales.summary.totalItems)],
+              ].map(
+                ([label, value]) =>
+                  new TableRow({
+                    children: [
+                      new TableCell({ children: [new Paragraph({ text: label })] }),
+                      new TableCell({ children: [new Paragraph({ text: value })] }),
+                    ],
+                  })
+              ),
+            }),
+            new Paragraph({ text: "" }),
+            new Paragraph({
+              text: "Métodos de pago",
+              heading: HeadingLevel.HEADING_2,
+            }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: [
+                ["Método", "Importe"],
+                ["Efectivo", formatMXN(sales.byMethod.cash ?? 0)],
+                ["Tarjeta", formatMXN(sales.byMethod.card ?? 0)],
+                ["Transferencia", formatMXN(sales.byMethod.transfer ?? 0)],
+                ["Otro", formatMXN(sales.byMethod.other ?? 0)],
+              ].map(
+                ([label, value]) =>
+                  new TableRow({
+                    children: [
+                      new TableCell({ children: [new Paragraph({ text: label })] }),
+                      new TableCell({ children: [new Paragraph({ text: value })] }),
+                    ],
+                  })
+              ),
+            }),
+            new Paragraph({ text: "" }),
+            new Paragraph({
+              text: "Top Productos",
+              heading: HeadingLevel.HEADING_2,
+            }),
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: [
+                ["Producto", "SKU", "Cantidad", "Ingresos"],
+                ...sales.topProducts.map((p) => [
+                  p.name,
+                  p.sku,
+                  String(p.qty),
+                  formatMXN(p.revenue),
+                ]),
+              ].map(
+                (row) =>
+                  new TableRow({
+                    children: row.map(
+                      (cell) =>
+                        new TableCell({ children: [new Paragraph({ text: cell })] })
+                    ),
+                  })
+              ),
+            }),
+          ],
+        },
+      ],
+    });
+
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reporte-ventas-${period}-${new Date().toISOString().slice(0, 10)}.docx`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Word exportado");
   }
 
   function exportSalesCSV() {
@@ -296,14 +465,32 @@ export function ReportsClient({
                   <h2 className="text-sm font-medium text-white">
                     Top 10 productos más vendidos
                   </h2>
-                  <button
-                    type="button"
-                    onClick={exportSalesCSV}
-                    className="text-xs text-[#C8A96A] hover:text-[#E5D3A8] flex items-center gap-1.5 transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    Exportar CSV
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={exportSalesExcel}
+                      className="text-xs text-green-400 hover:text-green-300 flex items-center gap-1.5 transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Excel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportSalesWord}
+                      className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1.5 transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Word
+                    </button>
+                    <button
+                      type="button"
+                      onClick={exportSalesCSV}
+                      className="text-xs text-[#C8A96A] hover:text-[#E5D3A8] flex items-center gap-1.5 transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      CSV
+                    </button>
+                  </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full">

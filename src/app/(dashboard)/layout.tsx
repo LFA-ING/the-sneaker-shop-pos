@@ -25,12 +25,20 @@ export default async function DashboardLayout({
     .from("cobros_hoy")
     .select("*", { count: "exact", head: true });
 
+  const { data: business } = await supabase
+    .from("business_settings")
+    .select("logo_url, business_name")
+    .eq("id", 1)
+    .single();
+
   return (
     <DashboardShell
       userEmail={user.email ?? ""}
       userName={profile?.full_name ?? "Usuario"}
       userRole={profile?.role ?? "cashier"}
       cobrosCount={count ?? 0}
+      logoUrl={business?.logo_url ?? null}
+      businessName={business?.business_name ?? "THE SNEAKER SHOP"}
     >
       {children}
     </DashboardShell>

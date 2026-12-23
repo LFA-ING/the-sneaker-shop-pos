@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import { SettingsClient } from "./settings-client";
-import { TicketsPanel } from "./tickets-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +22,10 @@ export default async function ConfiguracionPage() {
     social_facebook: null,
     ticket_footer: null,
     ticket_policies: null,
+    logo_url: null,
     ticket_show_logo: true,
     ticket_font_scale: 1,
     ticket_image_scale: 1,
-    logo_url: null,
     logo_width: 80,
     logo_height: 80,
     logo_position: "center",
@@ -52,6 +51,7 @@ export default async function ConfiguracionPage() {
         social_facebook: business.social_facebook,
         ticket_footer: business.ticket_footer,
         ticket_policies: business.ticket_policies,
+        logo_url: business.logo_url,
       }}
       layaway={{
         default_duration_days: layaway.default_duration_days,
@@ -74,7 +74,9 @@ export default async function ConfiguracionPage() {
         logo_url: business.logo_url,
         logo_width: business.logo_width ?? 80,
         logo_height: business.logo_height ?? 80,
-        logo_position: (business.logo_position as "left" | "center" | "right") ?? "center",
+        logo_position:
+          (business.logo_position as "left" | "center" | "right") ??
+          "center",
         ticket_iva_enabled: business.ticket_iva_enabled ?? false,
         ticket_iva_rate: Number(business.ticket_iva_rate ?? 16),
       }}

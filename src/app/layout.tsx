@@ -11,13 +11,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "THE SNEAKER SHOP POS",
+  title: "THE SNEAKER SHOP",
   description: "Sistema de punto de venta e inventario",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Sneaker POS",
+    title: "Sneaker Shop",
   },
   icons: {
     apple: "/icon-192.png",
