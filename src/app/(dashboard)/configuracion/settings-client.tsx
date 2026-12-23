@@ -7,9 +7,12 @@ import {
   Save,
   Loader2,
   Settings as SettingsIcon,
+  Receipt,
 } from "lucide-react";
 import { toast } from "sonner";
 import { updateBusinessSettings, updateLayawaySettings } from "./actions";
+import { TicketsPanel } from "./tickets-panel";
+import type { TicketSettings } from "@/components/tickets/ticket-view";
 
 type BusinessSettings = {
   business_name: string;
@@ -32,10 +35,11 @@ type LayawaySettings = {
 type Props = {
   business: BusinessSettings;
   layaway: LayawaySettings;
+  ticketSettings: TicketSettings;
 };
 
-export function SettingsClient({ business, layaway }: Props) {
-  const [tab, setTab] = useState<"business" | "layaway">("business");
+export function SettingsClient({ business, layaway, ticketSettings }: Props) {
+  const [tab, setTab] = useState<"business" | "layaway" | "tickets">("business");
   const [isPending, startTransition] = useTransition();
 
   function handleBusiness(formData: FormData) {
@@ -56,7 +60,7 @@ export function SettingsClient({ business, layaway }: Props) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-10 h-10 rounded-xl bg-[#C8A96A]/10 flex items-center justify-center">
@@ -67,18 +71,17 @@ export function SettingsClient({ business, layaway }: Props) {
                 Configuración
               </h1>
               <p className="text-sm text-[#8A8A8A] mt-0.5">
-                Datos del negocio y reglas de operación
+                Datos del negocio, apartados y tickets
               </p>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setTab("business")}
-            className={`h-10 px-4 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            className={`h-10 px-4 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0 ${
               tab === "business"
                 ? "bg-[#C8A96A] text-black"
                 : "bg-[#1F1F1F] text-[#8A8A8A] hover:text-white"
@@ -90,7 +93,7 @@ export function SettingsClient({ business, layaway }: Props) {
           <button
             type="button"
             onClick={() => setTab("layaway")}
-            className={`h-10 px-4 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            className={`h-10 px-4 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0 ${
               tab === "layaway"
                 ? "bg-[#C8A96A] text-black"
                 : "bg-[#1F1F1F] text-[#8A8A8A] hover:text-white"
@@ -99,10 +102,22 @@ export function SettingsClient({ business, layaway }: Props) {
             <PackageCheck className="w-4 h-4" />
             Apartados
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("tickets")}
+            className={`h-10 px-4 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0 ${
+              tab === "tickets"
+                ? "bg-[#C8A96A] text-black"
+                : "bg-[#1F1F1F] text-[#8A8A8A] hover:text-white"
+            }`}
+          >
+            <Receipt className="w-4 h-4" />
+            Tickets
+          </button>
         </div>
 
         {tab === "business" && (
-          <form action={handleBusiness} className="space-y-5">
+          <form action={handleBusiness} className="space-y-5 max-w-3xl">
             <Section title="Información del negocio">
               <Field
                 label="Nombre comercial *"
@@ -159,7 +174,7 @@ export function SettingsClient({ business, layaway }: Props) {
               />
             </Section>
 
-            <Section title="Tickets">
+            <Section title="Mensajes de ticket">
               <Field
                 label="Pie de ticket"
                 name="ticket_footer"
@@ -198,7 +213,7 @@ export function SettingsClient({ business, layaway }: Props) {
         )}
 
         {tab === "layaway" && (
-          <form action={handleLayaway} className="space-y-5">
+          <form action={handleLayaway} className="space-y-5 max-w-3xl">
             <Section title="Reglas de apartados">
               <Field
                 label="Duración predeterminada (días) *"
@@ -225,8 +240,7 @@ export function SettingsClient({ business, layaway }: Props) {
 
             <div className="p-4 rounded-lg bg-[#C8A96A]/5 border border-[#C8A96A]/20 text-xs text-[#C8A96A]">
               La duración predeterminada se usa al crear nuevos apartados. El
-              anticipo mínimo es una guía: el usuario puede ingresar un monto
-              mayor.
+              anticipo mínimo es una guía.
             </div>
 
             <div className="flex justify-end pt-2">
@@ -250,6 +264,8 @@ export function SettingsClient({ business, layaway }: Props) {
             </div>
           </form>
         )}
+
+        {tab === "tickets" && <TicketsPanel settings={ticketSettings} />}
       </div>
     </div>
   );
