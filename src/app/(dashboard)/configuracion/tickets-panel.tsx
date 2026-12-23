@@ -78,7 +78,7 @@ export function TicketsPanel({ settings }: Props) {
   async function exportPNG() {
     if (!ticketRef.current) return;
     try {
-      const html2canvas = (await import("html2canvas")).default;
+      const html2canvas = (await import("html2canvas-pro")).default;
       const canvas = await html2canvas(ticketRef.current, {
         scale: 4,
         backgroundColor: "#ffffff",
@@ -102,7 +102,7 @@ export function TicketsPanel({ settings }: Props) {
   async function exportPDF() {
     if (!ticketRef.current) return;
     try {
-      const html2canvas = (await import("html2canvas")).default;
+      const html2canvas = (await import("html2canvas-pro")).default;
       const { jsPDF } = await import("jspdf");
       const canvas = await html2canvas(ticketRef.current, {
         scale: 4,

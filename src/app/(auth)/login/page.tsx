@@ -40,10 +40,13 @@ export default function LoginPage({
       <div className="w-full max-w-md relative">
         <div className="text-center mb-8 sm:mb-10">
           <div className="mb-4 flex justify-center">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#C8A96A] to-[#8A6D3B] flex items-center justify-center shadow-lg shadow-[#C8A96A]/10">
-              <span className="text-black font-bold text-xl sm:text-2xl tracking-tight">
-                TS
-              </span>
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#141414] border border-[#262626] flex items-center justify-center overflow-hidden p-2 shadow-lg shadow-[#C8A96A]/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icon-512.png"
+                alt="THE SNEAKER SHOP"
+                className="w-full h-full object-contain"
+              />
             </div>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -62,7 +65,7 @@ export default function LoginPage({
           <AuthForm />
         </div>
 
-        <p className="text-center text-xs text-[#555] mt-6 sm:py-8">
+        <p className="text-center text-xs text-[#555] mt-6 sm:mt-8">
           Sistema exclusivo para personal autorizado
         </p>
       </div>
