@@ -241,13 +241,14 @@ export function DashboardShell({
 
       {/* Contenido */}
       <main
-        className={cn(
-          "transition-all duration-200 min-h-dvh",
-          collapsed ? "lg:pl-[68px]" : "lg:pl-64"
-        )}
-      >
-        {children}
-      </main>
+  className={cn(
+    "transition-all duration-200 min-h-dvh",
+    collapsed ? "lg:pl-[68px]" : "lg:pl-64"
+  )}
+  style={{ paddingBottom: 0 }}
+>
+  {children}
+</main>
     </div>
   );
 }
