@@ -248,7 +248,7 @@ export function DashboardShell({
   style={{ paddingBottom: 0 }}
 >
   {children}
-</main>
+</main> 
     </div>
   );
 }
