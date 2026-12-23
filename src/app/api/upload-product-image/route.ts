@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       .from("product-images")
       .upload(path, file, {
         cacheControl: "3600",
-        upsert: true,
+        upsert: false,
         contentType: file.type,
       });
 
