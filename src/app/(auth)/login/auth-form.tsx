@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Loader2, Mail } from "lucide-react";
+import Link from "next/link";
 import { login, register } from "../actions";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordGenerator } from "@/components/auth/password-generator";
@@ -144,6 +145,16 @@ export function AuthForm() {
               </p>
               <PasswordGenerator onGenerate={setPassword} />
             </>
+          )}
+          {mode === "login" && (
+            <div className="text-right mt-1.5">
+              <Link
+                href="/forgot-password"
+                className="text-xs text-[#C8A96A] hover:text-[#E5D3A8] transition-colors"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
           )}
         </div>
 
