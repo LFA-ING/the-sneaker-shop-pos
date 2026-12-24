@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { Upload, Loader2, Image as ImageIcon, X } from "lucide-react";
 import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
 
 type Props = {
   productId: string | null;
@@ -38,12 +39,25 @@ export function ProductImageUploader({
 
     setIsUploading(true);
     try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        toast.error("Sesión expirada. Inicia sesión de nuevo.");
+        return;
+      }
+
       const formData = new FormData();
       formData.append("file", file);
       formData.append("product_id", productId);
 
       const res = await fetch("/api/upload-product-image", {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: formData,
       });
 

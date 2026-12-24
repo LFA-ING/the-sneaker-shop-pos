@@ -1,19 +1,22 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createClient } from "@supabase/supabase-js";
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
+    const authHeader = request.headers.get("authorization");
+    const token = authHeader?.replace("Bearer ", "");
 
-    const supabase = createServerClient(
+    if (!token) {
+      return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+    }
+
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
-        cookies: {
-          getAll: () => cookieStore.getAll(),
-          setAll: () => {
-            // No necesitamos escribir cookies en una API route
+        global: {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
         },
       }
@@ -21,7 +24,7 @@ export async function POST(request: Request) {
 
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser(token);
 
     if (!user) {
       return NextResponse.json({ error: "No autenticado" }, { status: 401 });
@@ -33,7 +36,7 @@ export async function POST(request: Request) {
       .eq("id", user.id)
       .single();
 
-    if (!profile || !["admin", "manager"].includes(profile.role)) {
+    if (!profile || profile.role !== "admin") {
       return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
     }
 

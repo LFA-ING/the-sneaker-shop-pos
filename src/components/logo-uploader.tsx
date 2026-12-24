@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useTransition } from "react";
-import { Upload, Loader2, X, Check } from "lucide-react";
+import { useState, useRef } from "react";
+import { Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
 
 type Props = {
   currentUrl: string | null;
@@ -14,7 +15,6 @@ type Props = {
 export function LogoUploader({
   currentUrl,
   onUploaded,
-  bucket = "product-images",
   maxSizeMB = 2,
 }: Props) {
   const [preview, setPreview] = useState<string | null>(currentUrl);
@@ -33,11 +33,24 @@ export function LogoUploader({
 
     setIsUploading(true);
     try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        toast.error("Sesión expirada. Inicia sesión de nuevo.");
+        return;
+      }
+
       const formData = new FormData();
       formData.append("file", file);
 
       const res = await fetch("/api/upload-logo", {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: formData,
       });
 
