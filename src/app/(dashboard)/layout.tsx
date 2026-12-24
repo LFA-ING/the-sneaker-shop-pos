@@ -11,7 +11,6 @@ export default async function DashboardLayout({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -20,7 +19,6 @@ export default async function DashboardLayout({
     .eq("id", user.id)
     .single();
 
-  // Contador de cobros del día (layaways + créditos pendientes que vencen hoy o antes)
   const { count } = await supabase
     .from("cobros_hoy")
     .select("*", { count: "exact", head: true });
@@ -35,7 +33,7 @@ export default async function DashboardLayout({
     <DashboardShell
       userEmail={user.email ?? ""}
       userName={profile?.full_name ?? "Usuario"}
-      userRole={profile?.role ?? "cashier"}
+      userRole={profile?.role ?? "admin"}
       cobrosCount={count ?? 0}
       logoUrl={business?.logo_url ?? null}
       businessName={business?.business_name ?? "THE SNEAKER SHOP"}
