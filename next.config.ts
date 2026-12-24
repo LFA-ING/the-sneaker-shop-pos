@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
         "localhost:3000",
         "*.app.github.dev",
         "sneaker-shop-tau.vercel.app",
+        "*.vercel.app",
       ],
     },
   },
