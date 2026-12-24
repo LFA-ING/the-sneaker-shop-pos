@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
         "*.app.github.dev",
         "sneaker-shop-tau.vercel.app",
         "*.vercel.app",
+        "*.vercel.sh",
       ],
     },
   },
