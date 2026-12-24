@@ -15,30 +15,22 @@ export async function POST(request: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         global: {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       }
     );
 
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser(token);
 
-    if (!user) {
+    if (userError || !user) {
       return NextResponse.json({ error: "No autenticado" }, { status: 401 });
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-
-    if (!profile || profile.role !== "admin") {
-      return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
-    }
+    // Sin verificación de rol: todo usuario autenticado puede subir logo.
+    // Si el usuario está autenticado, la operación es válida.
 
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
