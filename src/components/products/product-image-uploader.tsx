@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Upload, Loader2, Image as ImageIcon, X } from "lucide-react";
+import { Loader2, Image as ImageIcon, X, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 
@@ -28,7 +28,7 @@ export function ProductImageUploader({
       return;
     }
     if (file.size > maxSizeMB * 1024 * 1024) {
-      toast.error(`Máximo ${maxSizeMB}MB`);
+      toast.error(`Máximo ${maxSizeMB}MB. Tu archivo pesa ${(file.size / 1024 / 1024).toFixed(1)}MB`);
       return;
     }
 
@@ -40,38 +40,54 @@ export function ProductImageUploader({
     setIsUploading(true);
     try {
       const supabase = createClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
 
-      if (!session?.access_token) {
-        toast.error("Sesión expirada. Inicia sesión de nuevo.");
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Sesión expirada. Cierra sesión y vuelve a entrar.");
         return;
       }
 
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("product_id", productId);
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const filename = `${productId}-${Date.now()}.${ext}`;
+      const path = `products/${filename}`;
 
-      const res = await fetch("/api/upload-product-image", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: formData,
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadError) {
+        console.error("Upload error:", uploadError);
+        toast.error(`Error al subir: ${uploadError.message}`);
+        return;
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("product-images").getPublicUrl(uploadData.path);
+
+      const { error: dbError } = await supabase.from("product_images").insert({
+        product_id: productId,
+        storage_path: publicUrl,
+        is_primary: true,
+        display_order: 0,
       });
 
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        toast.error(data.error ?? "Error al subir");
+      if (dbError) {
+        console.error("DB error:", dbError);
+        toast.error(`Error al guardar: ${dbError.message}`);
         return;
       }
 
-      setPreview(data.url);
-      onUploaded?.(data.url);
+      setPreview(publicUrl);
+      onUploaded?.(publicUrl);
       toast.success("Imagen subida");
-    } catch {
-      toast.error("Error al subir imagen");
+    } catch (err) {
+      console.error("Error inesperado:", err);
+      toast.error("Error inesperado al subir la imagen");
     } finally {
       setIsUploading(false);
     }

@@ -8,15 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 type Props = {
   currentUrl: string | null;
   onUploaded: (url: string) => void;
-  bucket?: string;
   maxSizeMB?: number;
 };
 
-export function LogoUploader({
-  currentUrl,
-  onUploaded,
-  maxSizeMB = 2,
-}: Props) {
+export function LogoUploader({ currentUrl, onUploaded, maxSizeMB = 5 }: Props) {
   const [preview, setPreview] = useState<string | null>(currentUrl);
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -27,44 +22,49 @@ export function LogoUploader({
       return;
     }
     if (file.size > maxSizeMB * 1024 * 1024) {
-      toast.error(`Máximo ${maxSizeMB}MB`);
+      toast.error(`Máximo ${maxSizeMB}MB. Tu archivo pesa ${(file.size / 1024 / 1024).toFixed(1)}MB`);
       return;
     }
 
     setIsUploading(true);
     try {
       const supabase = createClient();
+
+      // Verificar sesión activa
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Sesión expirada. Cierra sesión y vuelve a entrar.");
+        return;
+      }
+
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "png";
+      const filename = `logo-${Date.now()}.${ext}`;
+      const path = `business/${filename}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadError) {
+        console.error("Upload error:", uploadError);
+        toast.error(`Error al subir: ${uploadError.message}`);
+        return;
+      }
+
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
+        data: { publicUrl },
+      } = supabase.storage.from("product-images").getPublicUrl(uploadData.path);
 
-      if (!session?.access_token) {
-        toast.error("Sesión expirada. Inicia sesión de nuevo.");
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/upload-logo", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        toast.error(data.error ?? "Error al subir");
-        return;
-      }
-
-      setPreview(data.url);
-      onUploaded(data.url);
+      setPreview(publicUrl);
+      onUploaded(publicUrl);
       toast.success("Logo actualizado");
-    } catch {
-      toast.error("Error al subir imagen");
+    } catch (err) {
+      console.error("Error inesperado:", err);
+      toast.error("Error inesperado al subir la imagen");
     } finally {
       setIsUploading(false);
     }
